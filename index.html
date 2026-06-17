@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WellTrack</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, #f5c8c1, transparent 30%),
+        radial-gradient(circle at top right, #c7d9ce, transparent 35%),
+        linear-gradient(135deg, #f9f2e8, #eef5ee);
+      color: #3f3934;
+      padding: 25px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    h1 {
+      font-family: "Dancing Script", cursive;
+      font-size: 4rem;
+      font-weight: 400;
+    }
+
+    .subtitle {
+      color: #84776d;
+      margin-top: 5px;
+    }
+
+    .pill {
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.7);
+      color: #9b7551;
+      font-weight: 700;
+      box-shadow: 0 15px 40px rgba(80,60,40,0.12);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 22px;
+    }
+
+    .panel, .card {
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(160,132,96,0.2);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 20px 55px rgba(80,60,40,0.13);
+      backdrop-filter: blur(15px);
+    }
+
+    h2, h3 {
+      font-family: Georgia, serif;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .hint {
+      color: #84776d;
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      color: #84776d;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+
+    input, textarea {
+      width: 100%;
+      border: 1px solid rgba(160,132,96,0.22);
+      background: #fffaf4;
+      border-radius: 16px;
+      padding: 12px;
+      outline: none;
+      color: #3f3934;
+      font-size: 0.95rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 85px;
+    }
+
+    input:focus, textarea:focus {
+      border-color: #b88768;
+      box-shadow: 0 0 0 4px rgba(184,135,104,0.15);
+    }
+
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 800;
+    }
+
+    .primary {
+      width: 100%;
+      background: linear-gradient(135deg, #a87454, #c9a77d);
+      color: white;
+      box-shadow: 0 12px 28px rgba(142,96,68,0.22);
+    }
+
+    .secondary {
+      background: rgba(255,255,255,0.65);
+      color: #8e6044;
+      border: 1px solid rgba(160,132,96,0.25);
+    }
+
+    .danger {
+      background: rgba(213,154,148,0.22);
+      color: #92544f;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .actions button {
+      flex: 1;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.85);
+      border-radius: 24px;
+      padding: 18px;
+      border: 1px solid rgba(160,132,96,0.18);
+    }
+
+    .stat span {
+      color: #84776d;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 8px;
+      font-family: Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+    }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    canvas {
+      max-height: 300px;
+    }
+
+    .insights {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .insight {
+      background: #fffaf4;
+      border-radius: 18px;
+      padding: 14px;
+      color: #5f554d;
+      line-height: 1.5;
+      border: 1px solid rgba(160,132,96,0.18);
+    }
+
+    .entry {
+      background: #fffaf4;
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid rgba(160,132,96,0.18);
+      color: #5f554d;
+    }
+
+    .empty {
+      color: #84776d;
+      text-align: center;
+      padding: 30px;
+    }
+
+    @media (max-width: 900px) {
+      header, .layout, .charts {
+        display: block;
+      }
+
+      .panel {
+        margin-bottom: 20px;
+      }
+
+      .stats, .insights {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .two, .stats, .insights {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 2.4rem;
+      }
+    }
+
+    @font-face {
+      font-family: "Dancing Script";
+      src: url("./Dancing Script/DancingScript-VariableFont_wght.ttf") format("truetype");
+}
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>WellTrack</h1>
+        <p class="subtitle">Your own wellness tracker.</p>
+      </div>
+      <div class="pill">Personal Wellness</div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2>Daily Check-In</h2>
+        <p class="hint">Log your mood and habits. Your data stays in your browser.</p>
+
+        <form id="form">
+          <div class="field">
+            <label>Date</label>
+            <input type="date" id="date" required />
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label>Mood / 10</label>
+              <input type="number" id="mood" min="1" max="10" placeholder="1-10" required />
+            </div>
+
+            <div class="field">
+              <label>Energy / 10</label>
+              <input type="number" id="energy" min="1" max="10" placeholder="1-10" required />
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label>Sleep Hours</label>
+              <input type="number" id="sleep" min="0" max="14" step="0.5" placeholder="Hours" required />
+            </div>
+
+            <div class="field">
+              <label>Water Glasses</label>
+              <input type="number" id="water" min="0" max="20" placeholder="Glasses" required />
+            </div>
+          </div>
+
+          <div class="two">
+            <div class="field">
+              <label>Exercise Minutes</label>
+              <input type="number" id="exercise" min="0" max="300" placeholder="Minutes" required />
+            </div>
+
+            <div class="field">
+              <label>Stress / 10</label>
+              <input type="number" id="stress" min="1" max="10" placeholder="1-10" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Productivity / 10</label>
+            <input type="number" id="productivity" min="1" max="10" placeholder="1-10" required />
+          </div>
+
+          <div class="field">
+            <label>Reflection</label>
+            <textarea id="notes" placeholder="How are you feeling today?"></textarea>
+          </div>
+
+          <button class="primary" type="submit">Save Check-In</button>
+        </form>
+
+        <div class="actions">
+          <button class="danger" id="clearBtn">Clear</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="stats">
+          <div class="stat">
+            <span>Average Mood</span>
+            <strong id="avgMood">0</strong>
+          </div>
+          <div class="stat">
+            <span>Wellness Score</span>
+            <strong id="wellness">0%</strong>
+          </div>
+          <div class="stat">
+            <span>Best Habit</span>
+            <strong id="bestHabit">—</strong>
+          </div>
+          <div class="stat">
+            <span>Entries</span>
+            <strong id="entriesCount">0</strong>
+          </div>
+        </div>
+
+        <div class="charts">
+          <div class="card">
+            <h3>Mood & Productivity</h3>
+            <p class="hint">See how your mood and productivity change over time.</p>
+            <canvas id="lineChart"></canvas>
+          </div>
+
+          <div class="card">
+            <h3>Wellness Balance</h3>
+            <p class="hint">Sleep, water, exercise, energy, and low stress.</p>
+            <canvas id="radarChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h3>Insights</h3>
+          <p class="hint">Simple observations based on your check-ins.</p>
+          <div class="insights" id="insights"></div>
+        </div>
+
+        <div class="card">
+          <h3>Recent Entries</h3>
+          <p class="hint">Your latest mood logs.</p>
+          <div id="entryList"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("form");
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("date").value = today;
+
+    let entries = JSON.parse(localStorage.getItem("wellTrackEntries")) || [];
+
+    let lineChart;
+    let radarChart;
+
+    function saveEntries() {
+      localStorage.setItem("wellTrackEntries", JSON.stringify(entries));
+    }
+
+    function average(key) {
+      if (!entries.length) return 0;
+      return entries.reduce((sum, item) => sum + Number(item[key]), 0) / entries.length;
+    }
+
+    function percent(value, max) {
+      return Math.round((value / max) * 100);
+    }
+
+    function updateDashboard() {
+      entries.sort((a, b) => new Date(a.date) - new Date(b.date));
+
+      const avgMood = average("mood");
+      const avgEnergy = average("energy");
+      const avgSleep = average("sleep");
+      const avgWater = average("water");
+      const avgExercise = average("exercise");
+      const avgStress = average("stress");
+
+      const wellnessScore = entries.length
+        ? Math.round((
+            percent(avgMood, 10) +
+            percent(avgEnergy, 10) +
+            percent(Math.min(avgSleep, 8), 8) +
+            percent(Math.min(avgWater, 8), 8) +
+            percent(Math.min(avgExercise, 45), 45) +
+            (100 - percent(avgStress, 10))
+          ) / 6)
+        : 0;
+
+      document.getElementById("avgMood").textContent = avgMood ? avgMood.toFixed(1) : "0";
+      document.getElementById("wellness").textContent = wellnessScore + "%";
+      document.getElementById("entriesCount").textContent = entries.length;
+
+      const habits = [
+        { name: "Sleep", score: percent(Math.min(avgSleep, 8), 8) },
+        { name: "Water", score: percent(Math.min(avgWater, 8), 8) },
+        { name: "Exercise", score: percent(Math.min(avgExercise, 45), 45) },
+        { name: "Energy", score: percent(avgEnergy, 10) }
+      ];
+
+      habits.sort((a, b) => b.score - a.score);
+      document.getElementById("bestHabit").textContent = entries.length ? habits[0].name : "—";
+
+      drawCharts();
+      drawInsights();
+      drawEntries();
+    }
+
+    function drawCharts() {
+      const labels = entries.map(e => e.date.slice(5));
+      const moodData = entries.map(e => e.mood);
+      const productivityData = entries.map(e => e.productivity);
+
+      if (lineChart) lineChart.destroy();
+
+      lineChart = new Chart(document.getElementById("lineChart"), {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Mood",
+              data: moodData,
+              borderColor: "#b88768",
+              backgroundColor: "rgba(184,135,104,0.15)",
+              tension: 0.4,
+              fill: true
+            },
+            {
+              label: "Productivity",
+              data: productivityData,
+              borderColor: "#8fa884",
+              backgroundColor: "rgba(143,168,132,0.15)",
+              tension: 0.4,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: { min: 0, max: 10 }
+          }
+        }
+      });
+
+      if (radarChart) radarChart.destroy();
+
+      radarChart = new Chart(document.getElementById("radarChart"), {
+        type: "radar",
+        data: {
+          labels: ["Sleep", "Water", "Exercise", "Energy", "Low Stress"],
+          datasets: [{
+            label: "Balance",
+            data: [
+              percent(Math.min(average("sleep"), 8), 8),
+              percent(Math.min(average("water"), 8), 8),
+              percent(Math.min(average("exercise"), 45), 45),
+              percent(average("energy"), 10),
+              100 - percent(average("stress"), 10)
+            ],
+            borderColor: "#8caabb",
+            backgroundColor: "rgba(140,170,187,0.25)"
+          }]
+        }
+      });
+    }
+
+    function drawInsights() {
+      const box = document.getElementById("insights");
+
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty">Add your first entry to see insights.</div>`;
+        return;
+      }
+
+      const avgSleep = average("sleep");
+      const avgWater = average("water");
+      const avgExercise = average("exercise");
+      const avgStress = average("stress");
+
+      const insights = [];
+
+      if (avgSleep >= 7) {
+        insights.push("Your sleep average looks good. This may be supporting better mood stability.");
+      } else {
+        insights.push("Your sleep average is below 7 hours. More rest may help your mood and energy.");
+      }
+
+      if (avgWater >= 6) {
+        insights.push("You are keeping hydration fairly consistent.");
+      } else {
+        insights.push("Your water intake is a little low. Try adding one extra glass tomorrow.");
+      }
+
+      if (avgExercise >= 25) {
+        insights.push("Your movement habit is strong. Exercise may be helping your energy.");
+      } else {
+        insights.push("Your exercise average is low. Even a 10-minute outdoor walk can help.");
+      }
+
+      if (avgStress > 6) {
+        insights.push("Stress looks high recently. A lighter routine or screen break may help.");
+      } else {
+        insights.push("Your stress level looks manageable right now.");
+      }
+
+      box.innerHTML = insights.map(i => `<div class="insight">${i}</div>`).join("");
+    }
+
+    function drawEntries() {
+      const list = document.getElementById("entryList");
+
+      if (!entries.length) {
+        list.innerHTML = `<div class="empty">No entries yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = [...entries].reverse().slice(0, 6).map(e => `
+        <div class="entry">
+          <strong>${e.date}</strong><br>
+          Mood: ${e.mood}/10 | Energy: ${e.energy}/10 | Sleep: ${e.sleep}h | Stress: ${e.stress}/10
+          <br>
+          ${e.notes ? `<em>${e.notes}</em>` : ""}
+        </div>
+      `).join("");
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+
+      const entry = {
+        date: document.getElementById("date").value,
+        mood: Number(document.getElementById("mood").value),
+        energy: Number(document.getElementById("energy").value),
+        sleep: Number(document.getElementById("sleep").value),
+        water: Number(document.getElementById("water").value),
+        exercise: Number(document.getElementById("exercise").value),
+        stress: Number(document.getElementById("stress").value),
+        productivity: Number(document.getElementById("productivity").value),
+        notes: document.getElementById("notes").value
+      };
+
+      entries = entries.filter(e => e.date !== entry.date);
+      entries.push(entry);
+
+      saveEntries();
+      form.reset();
+      document.getElementById("date").value = today;
+      updateDashboard();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!confirm("Clear all mood entries?")) return;
+      entries = [];
+      saveEntries();
+      updateDashboard();
+    });
+
+  </script>
+</body>
+</html>
